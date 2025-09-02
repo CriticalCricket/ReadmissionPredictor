@@ -1,0 +1,51 @@
+# docker-compose.yml
+version: '3.8' # Use a modern Docker Compose file format version
+
+services:
+  readmission_db:
+    image: postgres:13-alpine # Using alpine for smaller image size
+    restart: always
+    environment:
+      POSTGRES_DB: readmission_db_dev
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Persistent data volume
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql # Init script
+    ports:
+      - "5432:5432" # Map host port 5432 to container port 5432
+    healthcheck: # Healthcheck to ensure DB is ready before dependent services start
+      test: ["CMD-SHELL", "pg_isready -U user -d readmission_db_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend-api:
+    build:
+      context: . # Set the build context to the root of the project
+      dockerfile: ./backend/Dockerfile # Explicitly point to the Dockerfile
+    restart: always
+    environment:
+      # Pass database connection details as environment variables to the FastAPI app
+      POSTGRES_DB: readmission_db_dev
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_HOST: readmission_db # Use the service name for inter-container communication
+      POSTGRES_PORT: 5432
+    ports:
+      - "8000:8000" # Map host port 8000 to container port 8000 for FastAPI
+    depends_on:
+      readmission_db:
+        condition: service_healthy # Ensure DB is healthy before starting backend
+
+  frontend-web:
+    build: ./frontend # Build from the Dockerfile in the frontend directory
+    restart: always
+    ports:
+      - "8080:80" # Map host port 8080 to container port 80 (Nginx default)
+    depends_on:
+      backend-api:
+        condition: service_started # Frontend depends on backend being started
+
+volumes:
+  postgres_data: # Define the named volume for PostgreSQL data persistence

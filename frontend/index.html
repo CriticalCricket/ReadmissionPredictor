@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Readmission Predictor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5; /* Light gray background */
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0; /* Tailwind gray-200 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8; /* Tailwind gray-400 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b; /* Tailwind gray-500 */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-4xl mb-8">
+        <h1 class="text-4xl font-bold text-center text-gray-800 mb-6">Hospital Readmission Predictor</h1>
+        <p class="text-gray-600 text-center mb-8">
+            Enter patient details below to predict their 30-day readmission risk.
+        </p>
+
+        <form id="predictionForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Age -->
+            <div>
+                <label for="age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                <input type="number" id="age" name="age" required min="1" max="120"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+
+            <!-- Gender -->
+            <div>
+                <label for="gender" class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                <select id="gender" name="gender" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <!-- Diagnosis -->
+            <div>
+                <label for="diagnosis" class="block text-sm font-medium text-gray-700 mb-1">Diagnosis</label>
+                <select id="diagnosis" name="diagnosis" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    <option value="">Select Diagnosis</option>
+                    <option value="Heart Failure">Heart Failure</option>
+                    <option value="Diabetes">Diabetes</option>
+                    <option value="COPD">COPD</option>
+                    <option value="Pneumonia">Pneumonia</option>
+                    <option value="Stroke">Stroke</option>
+                    <option value="Hypertension">Hypertension</option>
+                    <option value="Asthma">Asthma</option>
+                    <option value="Kidney Disease">Kidney Disease</option>
+                    <option value="Cancer">Cancer</option>
+                    <option value="Fracture">Fracture</option>
+                </select>
+            </div>
+
+            <!-- Length of Stay -->
+            <div>
+                <label for="length_of_stay" class="block text-sm font-medium text-gray-700 mb-1">Length of Stay (days)</label>
+                <input type="number" id="length_of_stay" name="length_of_stay" required min="1" max="100"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+
+            <!-- Number of Previous Admissions -->
+            <div>
+                <label for="num_previous_admissions" class="block text-sm font-medium text-gray-700 mb-1">Previous Admissions</label>
+                <input type="number" id="num_previous_admissions" name="num_previous_admissions" required min="0" max="20"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+
+            <!-- Medication Count -->
+            <div>
+                <label for="medication_count" class="block text-sm font-medium text-gray-700 mb-1">Medication Count</label>
+                <input type="number" id="medication_count" name="medication_count" required min="1" max="50"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+
+            <!-- Insurance Type -->
+            <div>
+                <label for="insurance_type" class="block text-sm font-medium text-gray-700 mb-1">Insurance Type</label>
+                <select id="insurance_type" name="insurance_type" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    <option value="">Select Insurance</option>
+                    <option value="Medicare">Medicare</option>
+                    <option value="Private">Private</option>
+                    <option value="Medicaid">Medicaid</option>
+                    <option value="Uninsured">Uninsured</option>
+                </select>
+            </div>
+
+            <!-- Comorbidities -->
+            <div>
+                <label for="comorbidities" class="block text-sm font-medium text-gray-700 mb-1">Comorbidities</label>
+                <input type="number" id="comorbidities" name="comorbidities" required min="0" max="10"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+
+            <!-- Discharge Disposition -->
+            <div>
+                <label for="discharge_disposition" class="block text-sm font-medium text-gray-700 mb-1">Discharge Disposition</label>
+                <select id="discharge_disposition" name="discharge_disposition" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    <option value="">Select Disposition</option>
+                    <option value="Home">Home</option>
+                    <option value="Rehab">Rehab</option>
+                    <option value="Skilled Nursing Facility">Skilled Nursing Facility</option>
+                    <option value="Hospice">Hospice</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="md:col-span-2 flex justify-center mt-4">
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    Predict Readmission Risk
+                </button>
+            </div>
+        </form>
+
+        <!-- Prediction Result Display -->
+        <div id="predictionResult" class="mt-8 p-6 bg-blue-50 rounded-lg shadow-inner text-center hidden">
+            <h2 class="text-2xl font-semibold text-blue-800 mb-3">Prediction Result:</h2>
+            <p id="riskProbability" class="text-xl font-medium text-gray-700 mb-2"></p>
+            <p id="readmissionStatus" class="text-2xl font-bold"></p>
+            <p id="predictionMessage" class="text-gray-600 mt-2"></p>
+        </div>
+
+        <!-- Error Message Display -->
+        <div id="errorMessage" class="mt-8 p-4 bg-red-100 border border-red-400 text-red-700 rounded-md hidden">
+            <p class="font-bold">Error:</p>
+            <p id="errorText"></p>
+        </div>
+    </div>
+
+    <!-- Section to display fetched patient data from DB -->
+    <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-4xl mt-8">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Recent Patient Data (from Database)</h2>
+        <button id="fetchPatientsBtn"
+                class="block mx-auto mb-6 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+            Fetch Recent Patients
+        </button>
+        <div id="patientsData" class="overflow-x-auto">
+            <p class="text-center text-gray-500" id="noPatientsMessage">Click "Fetch Recent Patients" to load data.</p>
+            <table class="min-w-full divide-y divide-gray-200 hidden" id="patientsTable">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gender</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Diagnosis</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Length of Stay</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Readmitted</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200" id="patientsTableBody">
+                    <!-- Patient data rows will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <script>
+        // Define your FastAPI backend URL
+        const API_BASE_URL = '/api'; // Nginx will proxy /api/ to http://backend-api:8000/
+
+        // Get elements for prediction form
+        const predictionForm = document.getElementById('predictionForm');
+        const predictionResultDiv = document.getElementById('predictionResult');
+        const riskProbabilitySpan = document.getElementById('riskProbability');
+        const readmissionStatusSpan = document.getElementById('readmissionStatus');
+        const predictionMessageP = document.getElementById('predictionMessage');
+        const errorMessageDiv = document.getElementById('errorMessage');
+        const errorTextP = document.getElementById('errorText');
+
+        // Get elements for fetching patient data
+        const fetchPatientsBtn = document.getElementById('fetchPatientsBtn');
+        const patientsTable = document.getElementById('patientsTable');
+        const patientsTableBody = document.getElementById('patientsTableBody');
+        const noPatientsMessage = document.getElementById('noPatientsMessage');
+
+        // --- Event Listener for Prediction Form Submission ---
+        predictionForm.addEventListener('submit', async (event) => {
+            event.preventDefault(); // Prevent default form submission behavior
+
+            // Hide previous results/errors
+            predictionResultDiv.classList.add('hidden');
+            errorMessageDiv.classList.add('hidden');
+
+            const formData = new FormData(predictionForm);
+            const patientData = {};
+            for (const [key, value] of formData.entries()) {
+                // Convert numerical inputs to numbers
+                if (['age', 'length_of_stay', 'num_previous_admissions', 'medication_count', 'comorbidities'].includes(key)) {
+                    patientData[key] = parseInt(value);
+                } else {
+                    patientData[key] = value;
+                }
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/predict-risk`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(patientData),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `HTTP error! Status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // Display prediction result
+                riskProbabilitySpan.textContent = `Readmission Probability: ${(result.readmission_risk_probability * 100).toFixed(2)}%`;
+                
+                if (result.readmission_prediction === 1) {
+                    readmissionStatusSpan.textContent = "Prediction: HIGH READMISSION RISK";
+                    readmissionStatusSpan.className = "text-2xl font-bold text-red-600"; // Red for high risk
+                } else {
+                    readmissionStatusSpan.textContent = "Prediction: LOW READMISSION RISK";
+                    readmissionStatusSpan.className = "text-2xl font-bold text-green-600"; // Green for low risk
+                }
+                predictionMessageP.textContent = result.message;
+                predictionResultDiv.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error during prediction:', error);
+                errorTextP.textContent = error.message;
+                errorMessageDiv.classList.remove('hidden');
+            }
+        });
+
+        // --- Event Listener for Fetch Patients Button ---
+        fetchPatientsBtn.addEventListener('click', async () => {
+            // Clear previous data and messages
+            patientsTableBody.innerHTML = '';
+            patientsTable.classList.add('hidden');
+            noPatientsMessage.classList.remove('hidden');
+            errorMessageDiv.classList.add('hidden');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/patients`);
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `HTTP error! Status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                if (data.patients && data.patients.length > 0) {
+                    data.patients.forEach(patient => {
+                        const row = patientsTableBody.insertRow();
+                        row.className = 'hover:bg-gray-100'; // Add hover effect
+                        row.insertCell().textContent = patient.patient_id;
+                        row.insertCell().textContent = patient.age;
+                        row.insertCell().textContent = patient.gender;
+                        row.insertCell().textContent = patient.diagnosis;
+                        row.insertCell().textContent = patient.length_of_stay;
+                        row.insertCell().textContent = patient.readmitted_30_days ? 'Yes' : 'No'; // Convert boolean to 'Yes'/'No'
+                    });
+                    patientsTable.classList.remove('hidden');
+                    noPatientsMessage.classList.add('hidden');
+                } else {
+                    noPatientsMessage.textContent = "No patient data found in the database.";
+                    noPatientsMessage.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                console.error('Error fetching patients:', error);
+                errorTextP.textContent = `Failed to fetch patient data: ${error.message}`;
+                errorMessageDiv.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
